@@ -14,7 +14,38 @@ import { writeFileSync } from 'node:fs'
 // Building blocks
 // ---------------------------------------------------------------------------
 
-const ADOT_LAYER = '!Sub arn:aws:lambda:${AWS::Region}:901920570463:layer:aws-otel-nodejs-arm64-ver-1-30-2:6'
+// Two OpenTelemetry layer families for Node.js. Choose one when you run `npm run template`:
+//   ADOT_LAYER=classic  the ADOT Node.js layer (default). Wrapper /opt/otel-handler. A collector
+//                       extension receives the spans.
+//   ADOT_LAYER=distro   the AWS Lambda Layer for OpenTelemetry (AWSOpenTelemetryDistroJs).
+//                       Wrapper /opt/otel-instrument. Application Signals is switched off, and
+//                       attribute values are capped: without the cap, a span with a large value
+//                       (the agent's prompt and answer) can exceed the 64 KB datagram that the
+//                       layer sends to the X-Ray daemon (EMSGSIZE), and that batch is lost,
+//                       including the Workflow span.
+const ADOT_LAYER_CHOICE = process.env.ADOT_LAYER ?? 'classic'
+const APP_SIGNALS = process.env.APP_SIGNALS === 'on'
+const ADOT_LAYERS = {
+  classic: {
+    arn: '!Sub arn:aws:lambda:${AWS::Region}:901920570463:layer:aws-otel-nodejs-arm64-ver-1-30-2:6',
+    wrapper: '/opt/otel-handler',
+    env: {},
+    policies: [],
+  },
+  distro: {
+    arn: '!Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16',
+    wrapper: '/opt/otel-instrument',
+    env: {
+      ...(APP_SIGNALS ? {} : { OTEL_AWS_APPLICATION_SIGNALS_ENABLED: 'false' }),
+      ...(process.env.ATTRIBUTE_LIMIT === 'off' ? {} : { OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: '2048' }),
+    },
+    policies: APP_SIGNALS ? ['arn:aws:iam::aws:policy/CloudWatchLambdaApplicationSignalsExecutionRolePolicy'] : [],
+  },
+}
+const ADOT = ADOT_LAYERS[ADOT_LAYER_CHOICE]
+if (!ADOT) throw new Error(`Unknown ADOT_LAYER "${ADOT_LAYER_CHOICE}". Use "classic" or "distro".`)
+// One X-Ray sampling rule per account and region. Set SAMPLING_RULE=off for a second stack.
+const SAMPLING_RULE = process.env.SAMPLING_RULE !== 'off'
 const DURABLE_POLICY = 'arn:aws:iam::aws:policy/service-role/AWSLambdaBasicDurableExecutionRolePolicy'
 const XRAY_POLICY = 'arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess'
 
@@ -83,8 +114,8 @@ const callbackPolicy = (coordinatorSuffix) => `- Statement:
  */
 function fn({ id, suffix, description, dir, handlerFile, memory, timeout, durable, executionTimeout, xray, otelLayer, bundleAwsSdk = false, env = {}, policies = [] }) {
   const environment = { ...env }
-  if (otelLayer) environment.AWS_LAMBDA_EXEC_WRAPPER = '/opt/otel-handler'
-  const allPolicies = [...(durable ? [`- ${DURABLE_POLICY}`] : []), ...(xray || otelLayer ? [`- ${XRAY_POLICY}`] : []), ...policies]
+  if (otelLayer) Object.assign(environment, { AWS_LAMBDA_EXEC_WRAPPER: ADOT.wrapper, ...ADOT.env })
+  const allPolicies = [...(durable ? [`- ${DURABLE_POLICY}`] : []), ...(xray || otelLayer ? [`- ${XRAY_POLICY}`] : []), ...(otelLayer ? ADOT.policies.map((policy) => `- ${policy}`) : []), ...policies]
 
   const parts = [
     `  ${id}:`,
@@ -98,7 +129,7 @@ function fn({ id, suffix, description, dir, handlerFile, memory, timeout, durabl
     `      Timeout: ${timeout}`,
   ]
   if (xray || otelLayer) parts.push(`      Tracing: Active`)
-  if (otelLayer) parts.push(`      Layers:`, `        - ${ADOT_LAYER}`)
+  if (otelLayer) parts.push(`      Layers:`, `        - ${ADOT.arn}`)
   if (Object.keys(environment).length > 0) {
     parts.push(`      Environment:`, `        Variables:`)
     for (const [name, value] of Object.entries(environment)) parts.push(`          ${name}: ${value}`)
@@ -292,7 +323,7 @@ resources.push(fn({
   otelLayer: true, bundleAwsSdk: true,
   policies: [callbackPolicy('08-job-coordinator')],
 }))
-resources.push(`  SampleEverythingRule:
+if (SAMPLING_RULE) resources.push(`  SampleEverythingRule:
     # The default X-Ray rule samples about 5 percent of requests. For the demo every
     # execution gets a trace, so any failed execution in the fleet can be followed to
     # its trace. In production, sample and keep the traces of failures.

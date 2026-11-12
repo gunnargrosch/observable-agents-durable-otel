@@ -49,8 +49,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn02Callback:
     Type: AWS::Serverless::Function
@@ -81,8 +80,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn04ModelReplay:
     Type: AWS::Serverless::Function
@@ -127,8 +125,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn05Agent:
     Type: AWS::Serverless::Function
@@ -173,8 +170,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn06AgentApproval:
     Type: AWS::Serverless::Function
@@ -219,8 +215,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   # ---------------------------------------------------------------------------
   # Step 07: coordinator with five isolated specialists, no tracing
@@ -283,8 +278,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn07PriceResearch:
     Type: AWS::Serverless::Function
@@ -324,8 +318,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn07Financing:
     Type: AWS::Serverless::Function
@@ -365,8 +358,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn07Delivery:
     Type: AWS::Serverless::Function
@@ -406,8 +398,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn07RiskAssessment:
     Type: AWS::Serverless::Function
@@ -447,8 +438,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn07ContractReview:
     Type: AWS::Serverless::Function
@@ -488,8 +478,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   # ---------------------------------------------------------------------------
   # Step 09: the same functions with X-Ray active tracing
@@ -554,8 +543,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn09PriceResearch:
     Type: AWS::Serverless::Function
@@ -597,8 +585,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn09Financing:
     Type: AWS::Serverless::Function
@@ -640,8 +627,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn09Delivery:
     Type: AWS::Serverless::Function
@@ -683,8 +669,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn09RiskAssessment:
     Type: AWS::Serverless::Function
@@ -726,8 +711,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn09ContractReview:
     Type: AWS::Serverless::Function
@@ -769,8 +753,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   # ---------------------------------------------------------------------------
   # Step 10: OpenTelemetry plugin on the coordinator (execution mode), specialists untraced
@@ -780,8 +763,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub ${AWS::StackName}-10-otel-coordinator
-      Description: Step 10 coordinator with the OpenTelemetry plugin, execution mode
-        (durable)
+      Description: Step 10 coordinator with the OpenTelemetry plugin, execution mode (durable)
       CodeUri: src/steps/07-split/
       Handler: coordinator.handler
       MemorySize: 1536
@@ -840,8 +822,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn10PriceResearch:
     Type: AWS::Serverless::Function
@@ -881,8 +862,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn10Financing:
     Type: AWS::Serverless::Function
@@ -922,8 +902,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn10Delivery:
     Type: AWS::Serverless::Function
@@ -963,8 +942,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn10RiskAssessment:
     Type: AWS::Serverless::Function
@@ -1004,8 +982,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn10ContractReview:
     Type: AWS::Serverless::Function
@@ -1045,8 +1022,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   # ---------------------------------------------------------------------------
   # Step 11: invocation mode, same specialists as step 10
@@ -1056,8 +1032,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub ${AWS::StackName}-11-otel-invocation-coordinator
-      Description: Step 11 coordinator with the OpenTelemetry plugin, invocation mode
-        (durable)
+      Description: Step 11 coordinator with the OpenTelemetry plugin, invocation mode (durable)
       CodeUri: src/steps/07-split/
       Handler: coordinator.handler
       MemorySize: 1536
@@ -1116,8 +1091,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   # ---------------------------------------------------------------------------
   # Step 12: every function traced, context propagated across invocations
@@ -1186,8 +1160,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn12PriceResearch:
     Type: AWS::Serverless::Function
@@ -1232,8 +1205,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn12Financing:
     Type: AWS::Serverless::Function
@@ -1278,8 +1250,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn12Delivery:
     Type: AWS::Serverless::Function
@@ -1324,8 +1295,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn12RiskAssessment:
     Type: AWS::Serverless::Function
@@ -1370,8 +1340,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn12ContractReview:
     Type: AWS::Serverless::Function
@@ -1416,8 +1385,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   # ---------------------------------------------------------------------------
   # Step 03: replay-safe logging
@@ -1427,8 +1395,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub ${AWS::StackName}-03-replay-safe-logging
-      Description: Step 03 console.log against context.logger, with trace IDs in the
-        logs (durable)
+      Description: Step 03 console.log against context.logger, with trace IDs in the logs (durable)
       CodeUri: src/steps/03-replay-safe-logging/
       Handler: handler.handler
       MemorySize: 256
@@ -1461,8 +1428,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   # ---------------------------------------------------------------------------
   # Steps 14 and 15: business context, fleet queries, alarm
@@ -1478,8 +1444,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub ${AWS::StackName}-14-business-context-coordinator
-      Description: Step 14 coordinator with business context, mock mode and telemetry
-        records (durable)
+      Description: Step 14 coordinator with business context, mock mode and telemetry records (durable)
       CodeUri: src/steps/14-business-context/
       Handler: coordinator.handler
       MemorySize: 1536
@@ -1545,15 +1510,13 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn14PriceResearch:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub ${AWS::StackName}-14-price
-      Description: Step 14 price-research specialist (OpenTelemetry layer), mock and
-        fault injection
+      Description: Step 14 price-research specialist (OpenTelemetry layer), mock and fault injection
       CodeUri: src/steps/14-business-context/
       Handler: specialist.handler
       MemorySize: 1024
@@ -1592,15 +1555,13 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn14Financing:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub ${AWS::StackName}-14-financing
-      Description: Step 14 financing specialist (OpenTelemetry layer), mock and fault
-        injection
+      Description: Step 14 financing specialist (OpenTelemetry layer), mock and fault injection
       CodeUri: src/steps/14-business-context/
       Handler: specialist.handler
       MemorySize: 1024
@@ -1639,15 +1600,13 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn14Delivery:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub ${AWS::StackName}-14-delivery
-      Description: Step 14 delivery specialist (OpenTelemetry layer), mock and fault
-        injection
+      Description: Step 14 delivery specialist (OpenTelemetry layer), mock and fault injection
       CodeUri: src/steps/14-business-context/
       Handler: specialist.handler
       MemorySize: 1024
@@ -1686,15 +1645,13 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn14RiskAssessment:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub ${AWS::StackName}-14-risk
-      Description: Step 14 risk-assessment specialist (OpenTelemetry layer), mock and
-        fault injection
+      Description: Step 14 risk-assessment specialist (OpenTelemetry layer), mock and fault injection
       CodeUri: src/steps/14-business-context/
       Handler: specialist.handler
       MemorySize: 1024
@@ -1733,15 +1690,13 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn14ContractReview:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub ${AWS::StackName}-14-contract
-      Description: Step 14 contract-review specialist (OpenTelemetry layer), mock and
-        fault injection
+      Description: Step 14 contract-review specialist (OpenTelemetry layer), mock and fault injection
       CodeUri: src/steps/14-business-context/
       Handler: specialist.handler
       MemorySize: 1024
@@ -1780,8 +1735,7 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   # ---------------------------------------------------------------------------
   # Step 08: long-running job, a vehicle history report the coordinator waits for
@@ -1791,8 +1745,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub ${AWS::StackName}-08-job-coordinator
-      Description: Step 08 coordinator that starts a long-running job and waits for
-        its callback (durable)
+      Description: Step 08 coordinator that starts a long-running job and waits for its callback (durable)
       CodeUri: src/steps/08-long-running-job/
       Handler: coordinator.handler
       MemorySize: 1536
@@ -1864,15 +1817,13 @@ Resources:
         External:
           - '@aws-sdk/*'
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   Fn08ReportJob:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub ${AWS::StackName}-08-report-job
-      Description: Step 08 report job. Heartbeats on the coordinator callback, then
-        completes or fails it
+      Description: Step 08 report job. Heartbeats on the coordinator callback, then completes or fails it
       CodeUri: src/steps/08-long-running-job/
       Handler: report-job.handler
       MemorySize: 512
@@ -1903,8 +1854,7 @@ Resources:
         EntryPoints:
           - report-job.ts
         Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module';
-            const require = __bannerCreateRequire(import.meta.url);
+          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   SampleEverythingRule:
     # The default X-Ray rule samples about 5 percent of requests. For the demo every
@@ -1915,7 +1865,7 @@ Resources:
       SamplingRule:
         RuleName: observable-agents-sample-all
         Priority: 100
-        FixedRate: 1
+        FixedRate: 1.0
         ReservoirSize: 0
         ServiceName: observable-agents-*
         ServiceType: '*'
@@ -1940,9 +1890,7 @@ Resources:
     Type: AWS::CloudWatch::Alarm
     Properties:
       AlarmName: !Sub ${AWS::StackName}-failed-purchase-executions
-      AlarmDescription: Three or more purchasing executions failed within a minute.
-        Start with the failures by purchase category and value band in Logs
-        Insights.
+      AlarmDescription: Three or more purchasing executions failed within a minute. Start with the failures by purchase category and value band in Logs Insights.
       Namespace: ObservableAgents
       MetricName: FailedExecutions
       Statistic: Sum
