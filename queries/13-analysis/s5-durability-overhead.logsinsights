@@ -1,0 +1,5 @@
+# Log group: aws/spans
+# S5: how much does durability add? Checkpoint calls: count and time.
+filter traceId in $TRACE_IDS and name = "Lambda.CheckpointDurableExecution"
+| stats latest(durationNano) as durationNs by traceId, spanId
+| stats count() as checkpointCalls, avg(durationNs) / 1000000 as avgMs, sum(durationNs) / 1000000 as totalMs by traceId

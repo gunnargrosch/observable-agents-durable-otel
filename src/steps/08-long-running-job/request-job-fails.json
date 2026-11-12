@@ -1,0 +1,5 @@
+{
+  "purchase": { "category": "used-car", "valueUsd": 18000 },
+  "mock": true,
+  "job": { "durationSeconds": 45, "heartbeatTimeoutSeconds": 90, "heartbeatIntervalSeconds": 15, "simulate": "fail" }
+}

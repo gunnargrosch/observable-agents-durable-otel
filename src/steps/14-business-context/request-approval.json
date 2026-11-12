@@ -1,0 +1,6 @@
+{
+  "request": "I want to buy a used 2020 Honda Civic for around $18,000",
+  "purchase": { "category": "used-car", "valueUsd": 18000 },
+  "requireApproval": true,
+  "mock": false
+}

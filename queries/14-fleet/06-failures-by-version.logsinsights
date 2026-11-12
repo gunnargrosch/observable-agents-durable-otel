@@ -1,0 +1,8 @@
+# Log group: /{stack}/durable-execution-telemetry
+# Which function version ran each execution? An execution stays on the version that started it,
+# so after a deploy two versions can be running at once. Failures and duration by version.
+stats count(*) as executions,
+      sum(strcontains(status, "FAILED")) as failed,
+      avg(durationMs) / 1000 as avgSeconds
+  by functionName, functionQualifier
+| sort functionName, functionQualifier

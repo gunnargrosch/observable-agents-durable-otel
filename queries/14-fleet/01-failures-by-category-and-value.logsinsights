@@ -1,0 +1,9 @@
+# Log group: /{stack}/durable-execution-telemetry
+# Which purchases fail, and how long do they take? One record per execution.
+fields input.category, input.valueBand, status
+| stats count(*) as executions,
+        sum(strcontains(status, "FAILED")) as failed,
+        avg(durationMs) as avgMs,
+        pct(durationMs, 95) as p95Ms
+  by input.category, input.valueBand
+| sort failed desc, executions desc

@@ -1,0 +1,7 @@
+# Log group: aws/spans
+# One execution's trace: how long the workflow ran, how long the coordinator waited on the
+# job, how little compute it spent starting it, and the job's own span inside the trace.
+# Usage: scripts/run-query.sh queries/08-jobs/03-where-did-the-wait-go.logsinsights TRACE_ID='"<traceId>"'
+filter traceId = $TRACE_ID and (name = "Workflow" or name like /vehicle-history-report/ or name = "report-job")
+| stats latest(name) as spanName, latest(parentSpanId) as parentId, latest(durationNano) / 1000000000 as seconds by spanId
+| sort seconds desc

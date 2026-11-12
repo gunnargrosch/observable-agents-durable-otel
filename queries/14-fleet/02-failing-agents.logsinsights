@@ -1,0 +1,13 @@
+# Log group: /{stack}/durable-execution-telemetry
+# Which specialist agents are failing across the fleet? Counts executions where a
+# specialist was called but failed. Executions that failed outright carry no output,
+# so they are counted by error in the next query.
+filter ispresent(output.specialists.priceResearch)
+| stats count(*) as executions,
+        sum(strcontains(output.specialists.priceResearch, "failed")) as priceResearch,
+        sum(strcontains(output.specialists.financing, "failed")) as financing,
+        sum(strcontains(output.specialists.delivery, "failed")) as delivery,
+        sum(strcontains(output.specialists.riskAssessment, "failed")) as riskAssessment,
+        sum(strcontains(output.specialists.contractReview, "failed")) as contractReview
+  by input.valueBand
+| sort input.valueBand

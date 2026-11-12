@@ -1,0 +1,6 @@
+# Log group: aws/spans
+# S4: what do the model calls cost in time? One row per Bedrock streaming call.
+filter traceId in $TRACE_IDS and name = "BedrockRuntime.ConverseStream"
+| stats latest(durationNano) / 1000000000 as seconds, latest(resource.attributes.service.name) as callingFunction by traceId, spanId
+| sort seconds desc
+| limit 20

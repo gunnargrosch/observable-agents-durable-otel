@@ -1,0 +1,6 @@
+# Log group: aws/spans
+# From one failed execution to its trace: the Workflow span carries the execution ARN.
+# Usage: scripts/run-query.sh queries/15-investigation/02-trace-for-execution.logsinsights EXECUTION_ARN=arn:aws:lambda:...
+filter name = "Workflow" and attributes.durable.execution.arn = "$EXECUTION_ARN"
+| fields traceId, attributes.durable.execution.status, durationNano / 1000000000 as seconds
+| limit 1

@@ -1,0 +1,8 @@
+# Log group: /{stack}/durable-execution-telemetry
+# Which purchases lose their vehicle history report? Failed jobs and heartbeat timeouts by value band.
+filter ispresent(output.job.status) and output.job.status != "skipped"
+| stats count(*) as executions,
+        sum(strcontains(output.job.status, "failed")) as jobFailed,
+        sum(strcontains(output.job.status, "timed-out")) as jobTimedOut
+  by input.valueBand
+| sort input.valueBand

@@ -1,0 +1,8 @@
+# Log group: /{stack}/durable-execution-telemetry
+# Time spent per top-level operation across the fleet, from the operationsByName map.
+filter status = "SUCCEEDED"
+| stats avg(operationsByName.plan.maxDurationMs) as planMs,
+        avg(operationsByName.specialists.maxDurationMs) as specialistsMs,
+        avg(operationsByName.synthesize.maxDurationMs) as synthesizeMs,
+        pct(operationsByName.specialists.maxDurationMs, 95) as specialistsP95Ms
+  by input.mock

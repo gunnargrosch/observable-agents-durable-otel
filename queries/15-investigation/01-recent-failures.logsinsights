@@ -1,0 +1,7 @@
+# Log group: /{stack}/durable-execution-telemetry
+# The alarm fired. List the latest failed executions with their business context and the
+# function version that ran them.
+filter status = "FAILED"
+| fields @timestamp, executionArn, functionQualifier, error.name, input.category, input.valueUsd, input.simulatedSpecialist
+| sort @timestamp desc
+| limit 10

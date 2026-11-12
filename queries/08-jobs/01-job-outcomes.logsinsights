@@ -1,0 +1,6 @@
+# Log group: /{stack}/durable-execution-telemetry
+# How do the long-running jobs end, and how long do the executions that wait for them take?
+filter ispresent(output.job.status) and output.job.status != "skipped"
+| stats count(*) as executions, avg(durationMs) / 1000 as avgSeconds, pct(durationMs, 95) / 1000 as p95Seconds
+  by output.job.status
+| sort executions desc

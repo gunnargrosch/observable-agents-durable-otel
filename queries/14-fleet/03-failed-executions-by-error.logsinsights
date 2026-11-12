@@ -1,0 +1,6 @@
+# Log group: /{stack}/durable-execution-telemetry
+# Executions that failed outright, by error and business dimension.
+filter status = "FAILED"
+| stats count(*) as failed, max(input.valueUsd) as largestPurchaseUsd
+  by error.name, input.category, input.valueBand
+| sort failed desc

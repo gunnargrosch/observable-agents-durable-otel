@@ -1,0 +1,8 @@
+# Log group: aws/spans
+# S8: do the specialists really run in parallel? One row per specialist span, ordered by
+# start time. Compare the start times: they begin together, and the slowest specialist
+# sets the length of the run.
+# Usage: ... TRACE_ID='"<traceId>"'
+filter traceId = $TRACE_ID and name in ["price-research", "financing", "delivery", "risk-assessment", "contract-review"]
+| stats latest(startTimeUnixNano) as startedAtNs, latest(durationNano) / 1000000000 as seconds by name, spanId
+| sort startedAtNs asc

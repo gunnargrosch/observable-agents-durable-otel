@@ -1,0 +1,10 @@
+# Log groups: /aws/lambda/{stack}-14-business-context-coordinator, /aws/lambda/{stack}-14-price, /aws/lambda/{stack}-14-financing, /aws/lambda/{stack}-14-delivery, /aws/lambda/{stack}-14-risk, /aws/lambda/{stack}-14-contract
+# Every log line from every function in the execution, matched by trace ID.
+# The coordinator's context.logger records carry traceId as a field. The specialists log JSON
+# lines that Lambda wraps in "message", so the trace ID is inside that string. Matching on the
+# raw event text finds both.
+# Usage: scripts/run-query.sh queries/15-investigation/03-logs-for-trace.logsinsights TRACE_ID=<traceId>
+filter @message like "$TRACE_ID"
+| fields @timestamp, @log, level, message
+| sort @timestamp asc
+| limit 100

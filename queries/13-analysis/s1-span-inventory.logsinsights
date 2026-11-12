@@ -1,0 +1,8 @@
+# Log group: aws/spans
+# S1: what does each tracing option record? Distinct spans and distinct span names per trace.
+# Transaction Search can hold two records for one span (an OpenTelemetry span and its
+# X-Ray segment copy), and dedup cannot come before stats, so stage one groups by spanId.
+# Usage: ... TRACE_IDS='["<traceId>", "<traceId>"]'
+filter traceId in $TRACE_IDS
+| stats latest(name) as spanName, min(startTimeUnixNano) as startNs, max(endTimeUnixNano) as endNs by traceId, spanId
+| stats count() as spans, count_distinct(spanName) as distinctNames, (max(endNs) - min(startNs)) / 1000000000 as traceSeconds by traceId
