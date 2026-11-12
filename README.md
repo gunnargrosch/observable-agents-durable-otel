@@ -102,7 +102,7 @@ Durable functions have to be invoked with a qualified ARN, which means a version
 SAM only publishes a new version when it sees a change in the template text. Two settings matter here:
 
 - `AutoPublishAliasAllProperties: true` is set on every durable function, so a change to any function property (an environment variable, memory, timeout) publishes a new version. Without it, only code changes do, and the alias keeps pointing at the old configuration while `$LATEST` updates.
-- It does not see a parameter value that changes at deploy time ([SAM issue 1640](https://github.com/aws/serverless-application-model/issues/1640)). That is why the model IDs are in the template text and not in stack parameters: a parameter change would update `$LATEST` and leave the `live` alias on the old model.
+- It does not see a parameter value that changes at deploy time ([SAM issue 1640](https://github.com/aws/serverless-application-model/issues/1640)). That is why the model IDs are in the template text and not in stack parameters. A parameter change would update `$LATEST` and leave the `live` alias on the old model.
 
 Lambda refuses to publish a version when nothing in the function configuration changed since the last one ("A version for this Lambda function exists"). A deploy that changes SAM's version hash without a real configuration change fails and rolls back.
 
@@ -115,7 +115,7 @@ Two request fields exist for demos:
 - `mock: true` skips every model call (planning, the five specialists, synthesis). The workflow, checkpoints, invokes, spans and records are all real. Only the model calls are replaced, which makes a few hundred executions cheap and quick. The record carries `input.mock` so queries can tell them apart.
 - `simulate: { specialist, mode: "fail" | "slow" }` makes one specialist fail or run slowly.
 
-One business rule makes failures correlate with a dimension: risk assessment is mandatory above $10,000. If that specialist is unavailable for a purchase above the limit, the execution fails with `RiskAssessmentRequiredError`. Below the limit the workflow degrades and completes.
+One business rule makes failures correlate with a dimension. Risk assessment is mandatory above $10,000. If that specialist is unavailable for a purchase above the limit, the execution fails with `RiskAssessmentRequiredError`. Below the limit the workflow degrades and completes.
 
 Seed a fleet, then an incident:
 
@@ -147,7 +147,7 @@ The tests run the real durable execution engine locally (`LocalDurableTestRunner
 
 - The ADOT Node.js layer ships `/opt/otel-handler`. The OpenTelemetry plugin's README mentions `/opt/otel-instrument`, which this layer does not have. The collector in the layer exports to X-Ray, so functions need `Tracing: Active` and the X-Ray write policy.
 - X-Ray's default rule samples about 5 percent of requests. The stack adds a sampling rule, `observable-agents-sample-all` with priority 100, that traces everything so any failed execution in a seeded fleet has a trace. In production, sample and keep the traces of failures. The rule name and priority are account-wide per region, so deploy one copy of the stack per account and region, or change them in `scripts/generate-template.mjs`.
-- `context.logger` formats its data argument into the message text (`plan_created { category: 'used-car' }`), so it is not queryable as fields. The telemetry records are the structured source for business dimensions. Trace IDs are separate fields on `context.logger` records.
+- `context.logger` formats its data argument into the message text (`plan_created { category: 'used-car' }`), so what you pass as data is not queryable as fields. The SDK's own metadata (`executionArn`, `operationName`, `attempt`) and the plugin's `traceId` and `spanId` are separate fields on every `context.logger` record. The telemetry records are the structured source for business dimensions.
 - Lambda wraps a JSON string written with `console.log` in the `message` field. The specialists' trace IDs are therefore inside that string, and the correlation query matches the raw event text.
 - Logs Insights can lag a few minutes on log groups that just received their first events. `aws logs get-log-events` shows them immediately.
 - The telemetry exporter requires every optional AWS SDK client when it loads. Lambda has them, and the Jest config stubs them.
