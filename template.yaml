@@ -770,7 +770,7 @@ Resources:
       Timeout: 300
       Tracing: Active
       Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:901920570463:layer:aws-otel-nodejs-arm64-ver-1-30-2:6
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           COORDINATOR_MODEL_ID: global.anthropic.claude-sonnet-5-5
@@ -780,7 +780,9 @@ Resources:
           RISK_ASSESSMENT_FUNCTION: !Ref Fn10RiskAssessment
           CONTRACT_REVIEW_FUNCTION: !Ref Fn10ContractReview
           OTEL_PLUGIN: execution
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-handler
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicDurableExecutionRolePolicy
         - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
@@ -1039,7 +1041,7 @@ Resources:
       Timeout: 300
       Tracing: Active
       Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:901920570463:layer:aws-otel-nodejs-arm64-ver-1-30-2:6
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           COORDINATOR_MODEL_ID: global.anthropic.claude-sonnet-5-5
@@ -1049,7 +1051,9 @@ Resources:
           RISK_ASSESSMENT_FUNCTION: !Ref Fn10RiskAssessment
           CONTRACT_REVIEW_FUNCTION: !Ref Fn10ContractReview
           OTEL_PLUGIN: invocation
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-handler
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicDurableExecutionRolePolicy
         - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
@@ -1108,7 +1112,7 @@ Resources:
       Timeout: 300
       Tracing: Active
       Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:901920570463:layer:aws-otel-nodejs-arm64-ver-1-30-2:6
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           COORDINATOR_MODEL_ID: global.anthropic.claude-sonnet-5-5
@@ -1118,7 +1122,9 @@ Resources:
           RISK_ASSESSMENT_FUNCTION: !Ref Fn12RiskAssessment
           CONTRACT_REVIEW_FUNCTION: !Ref Fn12ContractReview
           OTEL_PLUGIN: execution
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-handler
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicDurableExecutionRolePolicy
         - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
@@ -1173,12 +1179,14 @@ Resources:
       Timeout: 120
       Tracing: Active
       Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:901920570463:layer:aws-otel-nodejs-arm64-ver-1-30-2:6
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           PROMPT_NAME: price-research
           SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-handler
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
         - Statement:
@@ -1218,12 +1226,14 @@ Resources:
       Timeout: 120
       Tracing: Active
       Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:901920570463:layer:aws-otel-nodejs-arm64-ver-1-30-2:6
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           PROMPT_NAME: financing
           SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-handler
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
         - Statement:
@@ -1263,12 +1273,14 @@ Resources:
       Timeout: 120
       Tracing: Active
       Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:901920570463:layer:aws-otel-nodejs-arm64-ver-1-30-2:6
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           PROMPT_NAME: delivery
           SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-handler
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
         - Statement:
@@ -1308,12 +1320,14 @@ Resources:
       Timeout: 120
       Tracing: Active
       Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:901920570463:layer:aws-otel-nodejs-arm64-ver-1-30-2:6
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           PROMPT_NAME: risk-assessment
           SPECIALIST_MODEL_ID: global.anthropic.claude-sonnet-5-5
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-handler
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
         - Statement:
@@ -1353,12 +1367,14 @@ Resources:
       Timeout: 120
       Tracing: Active
       Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:901920570463:layer:aws-otel-nodejs-arm64-ver-1-30-2:6
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           PROMPT_NAME: contract-review
           SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-handler
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
         - Statement:
@@ -1402,11 +1418,13 @@ Resources:
       Timeout: 60
       Tracing: Active
       Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:901920570463:layer:aws-otel-nodejs-arm64-ver-1-30-2:6
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           OTEL_PLUGIN: execution
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-handler
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicDurableExecutionRolePolicy
         - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
@@ -1451,7 +1469,7 @@ Resources:
       Timeout: 300
       Tracing: Active
       Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:901920570463:layer:aws-otel-nodejs-arm64-ver-1-30-2:6
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           COORDINATOR_MODEL_ID: global.anthropic.claude-sonnet-5-5
@@ -1462,7 +1480,9 @@ Resources:
           CONTRACT_REVIEW_FUNCTION: !Ref Fn14ContractReview
           OTEL_PLUGIN: execution
           TELEMETRY_LOG_GROUP: !Ref TelemetryLogGroup
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-handler
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicDurableExecutionRolePolicy
         - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
@@ -1523,12 +1543,14 @@ Resources:
       Timeout: 120
       Tracing: Active
       Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:901920570463:layer:aws-otel-nodejs-arm64-ver-1-30-2:6
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           PROMPT_NAME: price-research
           SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-handler
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
         - Statement:
@@ -1568,12 +1590,14 @@ Resources:
       Timeout: 120
       Tracing: Active
       Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:901920570463:layer:aws-otel-nodejs-arm64-ver-1-30-2:6
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           PROMPT_NAME: financing
           SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-handler
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
         - Statement:
@@ -1613,12 +1637,14 @@ Resources:
       Timeout: 120
       Tracing: Active
       Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:901920570463:layer:aws-otel-nodejs-arm64-ver-1-30-2:6
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           PROMPT_NAME: delivery
           SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-handler
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
         - Statement:
@@ -1658,12 +1684,14 @@ Resources:
       Timeout: 120
       Tracing: Active
       Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:901920570463:layer:aws-otel-nodejs-arm64-ver-1-30-2:6
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           PROMPT_NAME: risk-assessment
           SPECIALIST_MODEL_ID: global.anthropic.claude-sonnet-5-5
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-handler
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
         - Statement:
@@ -1703,12 +1731,14 @@ Resources:
       Timeout: 120
       Tracing: Active
       Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:901920570463:layer:aws-otel-nodejs-arm64-ver-1-30-2:6
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           PROMPT_NAME: contract-review
           SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-handler
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
         - Statement:
@@ -1752,7 +1782,7 @@ Resources:
       Timeout: 300
       Tracing: Active
       Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:901920570463:layer:aws-otel-nodejs-arm64-ver-1-30-2:6
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           COORDINATOR_MODEL_ID: global.anthropic.claude-sonnet-5-5
@@ -1764,7 +1794,9 @@ Resources:
           OTEL_PLUGIN: execution
           TELEMETRY_LOG_GROUP: !Ref TelemetryLogGroup
           REPORT_JOB_FUNCTION: !Ref Fn08ReportJob
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-handler
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicDurableExecutionRolePolicy
         - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
@@ -1830,10 +1862,12 @@ Resources:
       Timeout: 900
       Tracing: Active
       Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:901920570463:layer:aws-otel-nodejs-arm64-ver-1-30-2:6
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-handler
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
         - Statement:

@@ -15,15 +15,15 @@ import { writeFileSync } from 'node:fs'
 // ---------------------------------------------------------------------------
 
 // Two OpenTelemetry layer families for Node.js. Choose one when you run `npm run template`:
-//   ADOT_LAYER=classic  the ADOT Node.js layer (default). Wrapper /opt/otel-handler. A collector
+//   ADOT_LAYER=classic  the ADOT Node.js layer. Wrapper /opt/otel-handler. A collector
 //                       extension receives the spans.
-//   ADOT_LAYER=distro   the AWS Lambda Layer for OpenTelemetry (AWSOpenTelemetryDistroJs).
+//   ADOT_LAYER=distro   the AWS Lambda Layer for OpenTelemetry (AWSOpenTelemetryDistroJs), the default.
 //                       Wrapper /opt/otel-instrument. Application Signals is switched off, and
 //                       attribute values are capped: without the cap, a span with a large value
 //                       (the agent's prompt and answer) can exceed the 64 KB datagram that the
 //                       layer sends to the X-Ray daemon (EMSGSIZE), and that batch is lost,
 //                       including the Workflow span.
-const ADOT_LAYER_CHOICE = process.env.ADOT_LAYER ?? 'classic'
+const ADOT_LAYER_CHOICE = process.env.ADOT_LAYER ?? 'distro'
 const APP_SIGNALS = process.env.APP_SIGNALS === 'on'
 const ADOT_LAYERS = {
   classic: {
