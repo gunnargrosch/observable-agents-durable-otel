@@ -27,18 +27,18 @@ runBatch() {
 
 echo "Quick steps: 01 02 03 04 05 06"
 runBatch 01 02 03 04 05 06
-echo "Coordinators, first wave: 07 08 09 10"
-runBatch 07 08 09 10
-echo "Coordinators, second wave: 11 12 14"
-runBatch 11 12 14
+echo "Coordinators: 07 08 11 14"
+runBatch 07 08 11 14
 
 echo
 printf '%-6s %-30s %s\n' STEP STATUS "TRACE ID"
-for step in 01 02 03 04 05 06 07 08 09 10 11 12 14; do
+for step in 01 02 03 04 05 06 07 08 11 14; do
   status=$(grep -m1 '^Status:' "$out/step-$step.txt" | sed 's/Status: *//' || true)
   trace=$(grep -m1 '^Trace ID:' "$out/step-$step.txt" | sed 's/Trace ID: *//' || true)
   printf '%-6s %-30s %s\n' "$step" "${status:-NO RESULT}" "${trace:--}"
 done
+
+"$ROOT/scripts/overview.sh"
 
 echo
 echo "Seeding the fleet (mock runs, about 3 minutes to finish)"

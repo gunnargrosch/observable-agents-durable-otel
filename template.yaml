@@ -131,16 +131,24 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub ${AWS::StackName}-05-agent
-      Description: Step 05 Strands agent in one durable step (durable)
+      Description: Step 05 Strands agent in one durable step, traced (durable)
       CodeUri: src/steps/05-agent/
       Handler: handler.handler
       MemorySize: 1024
       Timeout: 120
+      Tracing: Active
+      Layers:
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
+          OTEL_PLUGIN: execution
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicDurableExecutionRolePolicy
+        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
         - Statement:
             # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
             # for token generation. The foundation-model ARN has a region wildcard because a
@@ -218,18 +226,21 @@ Resources:
           - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   # ---------------------------------------------------------------------------
-  # Step 07: coordinator with five isolated specialists, no tracing
+  # Step 07: coordinator with five isolated specialists, every function traced
   # ---------------------------------------------------------------------------
 
   Fn07Coordinator:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub ${AWS::StackName}-07-coordinator
-      Description: Step 07 coordinator (durable)
+      Description: Step 07 coordinator with the OpenTelemetry plugin, execution mode (durable)
       CodeUri: src/steps/07-split/
       Handler: coordinator.handler
       MemorySize: 1536
       Timeout: 300
+      Tracing: Active
+      Layers:
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           COORDINATOR_MODEL_ID: global.anthropic.claude-sonnet-5-5
@@ -238,8 +249,13 @@ Resources:
           DELIVERY_FUNCTION: !Ref Fn07Delivery
           RISK_ASSESSMENT_FUNCTION: !Ref Fn07RiskAssessment
           CONTRACT_REVIEW_FUNCTION: !Ref Fn07ContractReview
+          OTEL_PLUGIN: execution
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicDurableExecutionRolePolicy
+        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
         - Statement:
             # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
             # for token generation. The foundation-model ARN has a region wildcard because a
@@ -284,16 +300,23 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub ${AWS::StackName}-07-price
-      Description: Step 07 price-research specialist
+      Description: Step 07 price-research specialist (OpenTelemetry layer)
       CodeUri: src/steps/07-split/
       Handler: specialist.handler
       MemorySize: 1024
       Timeout: 120
+      Tracing: Active
+      Layers:
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           PROMPT_NAME: price-research
           SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
+        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
         - Statement:
             # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
             # for token generation. The foundation-model ARN has a region wildcard because a
@@ -324,16 +347,23 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub ${AWS::StackName}-07-financing
-      Description: Step 07 financing specialist
+      Description: Step 07 financing specialist (OpenTelemetry layer)
       CodeUri: src/steps/07-split/
       Handler: specialist.handler
       MemorySize: 1024
       Timeout: 120
+      Tracing: Active
+      Layers:
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           PROMPT_NAME: financing
           SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
+        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
         - Statement:
             # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
             # for token generation. The foundation-model ARN has a region wildcard because a
@@ -364,16 +394,23 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub ${AWS::StackName}-07-delivery
-      Description: Step 07 delivery specialist
+      Description: Step 07 delivery specialist (OpenTelemetry layer)
       CodeUri: src/steps/07-split/
       Handler: specialist.handler
       MemorySize: 1024
       Timeout: 120
+      Tracing: Active
+      Layers:
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           PROMPT_NAME: delivery
           SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
+        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
         - Statement:
             # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
             # for token generation. The foundation-model ARN has a region wildcard because a
@@ -404,16 +441,23 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub ${AWS::StackName}-07-risk
-      Description: Step 07 risk-assessment specialist
+      Description: Step 07 risk-assessment specialist (OpenTelemetry layer)
       CodeUri: src/steps/07-split/
       Handler: specialist.handler
       MemorySize: 1024
       Timeout: 120
+      Tracing: Active
+      Layers:
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           PROMPT_NAME: risk-assessment
           SPECIALIST_MODEL_ID: global.anthropic.claude-sonnet-5-5
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
+        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
         - Statement:
             # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
             # for token generation. The foundation-model ARN has a region wildcard because a
@@ -444,562 +488,23 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub ${AWS::StackName}-07-contract
-      Description: Step 07 contract-review specialist
+      Description: Step 07 contract-review specialist (OpenTelemetry layer)
       CodeUri: src/steps/07-split/
       Handler: specialist.handler
       MemorySize: 1024
       Timeout: 120
-      Environment:
-        Variables:
-          PROMPT_NAME: contract-review
-          SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-      Policies:
-        - Statement:
-            # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
-            # for token generation. The foundation-model ARN has a region wildcard because a
-            # global inference profile can route to any region.
-            - Effect: Allow
-              Action:
-                - bedrock:InvokeModel
-                - bedrock:InvokeModelWithResponseStream
-              Resource:
-                - arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-haiku-5-5
-    Metadata:
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: false
-        Target: es2022
-        Format: esm
-        OutExtension:
-          - .js=.mjs
-        EntryPoints:
-          - specialist.ts
-        External:
-          - '@aws-sdk/*'
-        Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
-
-  # ---------------------------------------------------------------------------
-  # Step 09: the same functions with X-Ray active tracing
-  # ---------------------------------------------------------------------------
-
-  Fn09Coordinator:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub ${AWS::StackName}-09-xray-coordinator
-      Description: Step 09 coordinator with X-Ray (durable)
-      CodeUri: src/steps/07-split/
-      Handler: coordinator.handler
-      MemorySize: 1536
-      Timeout: 300
-      Tracing: Active
-      Environment:
-        Variables:
-          COORDINATOR_MODEL_ID: global.anthropic.claude-sonnet-5-5
-          PRICE_RESEARCH_FUNCTION: !Ref Fn09PriceResearch
-          FINANCING_FUNCTION: !Ref Fn09Financing
-          DELIVERY_FUNCTION: !Ref Fn09Delivery
-          RISK_ASSESSMENT_FUNCTION: !Ref Fn09RiskAssessment
-          CONTRACT_REVIEW_FUNCTION: !Ref Fn09ContractReview
-      Policies:
-        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicDurableExecutionRolePolicy
-        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
-        - Statement:
-            # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
-            # for token generation. The foundation-model ARN has a region wildcard because a
-            # global inference profile can route to any region.
-            - Effect: Allow
-              Action:
-                - bedrock:InvokeModel
-                - bedrock:InvokeModelWithResponseStream
-              Resource:
-                - arn:aws:bedrock:*::foundation-model/anthropic.claude-sonnet-5-5
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-sonnet-5-5
-        - Statement:
-            - Effect: Allow
-              Action: lambda:InvokeFunction
-              Resource:
-                - !GetAtt Fn09PriceResearch.Arn
-                - !GetAtt Fn09Financing.Arn
-                - !GetAtt Fn09Delivery.Arn
-                - !GetAtt Fn09RiskAssessment.Arn
-                - !GetAtt Fn09ContractReview.Arn
-      DurableConfig:
-        ExecutionTimeout: 86400
-        RetentionPeriodInDays: 7
-      AutoPublishAlias: live
-      AutoPublishAliasAllProperties: true
-    Metadata:
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: false
-        Target: es2022
-        Format: esm
-        OutExtension:
-          - .js=.mjs
-        EntryPoints:
-          - coordinator.ts
-        External:
-          - '@aws-sdk/*'
-        Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
-
-  Fn09PriceResearch:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub ${AWS::StackName}-09-price
-      Description: Step 09 price-research specialist (X-Ray)
-      CodeUri: src/steps/07-split/
-      Handler: specialist.handler
-      MemorySize: 1024
-      Timeout: 120
-      Tracing: Active
-      Environment:
-        Variables:
-          PROMPT_NAME: price-research
-          SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-      Policies:
-        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
-        - Statement:
-            # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
-            # for token generation. The foundation-model ARN has a region wildcard because a
-            # global inference profile can route to any region.
-            - Effect: Allow
-              Action:
-                - bedrock:InvokeModel
-                - bedrock:InvokeModelWithResponseStream
-              Resource:
-                - arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-haiku-5-5
-    Metadata:
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: false
-        Target: es2022
-        Format: esm
-        OutExtension:
-          - .js=.mjs
-        EntryPoints:
-          - specialist.ts
-        External:
-          - '@aws-sdk/*'
-        Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
-
-  Fn09Financing:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub ${AWS::StackName}-09-financing
-      Description: Step 09 financing specialist (X-Ray)
-      CodeUri: src/steps/07-split/
-      Handler: specialist.handler
-      MemorySize: 1024
-      Timeout: 120
-      Tracing: Active
-      Environment:
-        Variables:
-          PROMPT_NAME: financing
-          SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-      Policies:
-        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
-        - Statement:
-            # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
-            # for token generation. The foundation-model ARN has a region wildcard because a
-            # global inference profile can route to any region.
-            - Effect: Allow
-              Action:
-                - bedrock:InvokeModel
-                - bedrock:InvokeModelWithResponseStream
-              Resource:
-                - arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-haiku-5-5
-    Metadata:
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: false
-        Target: es2022
-        Format: esm
-        OutExtension:
-          - .js=.mjs
-        EntryPoints:
-          - specialist.ts
-        External:
-          - '@aws-sdk/*'
-        Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
-
-  Fn09Delivery:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub ${AWS::StackName}-09-delivery
-      Description: Step 09 delivery specialist (X-Ray)
-      CodeUri: src/steps/07-split/
-      Handler: specialist.handler
-      MemorySize: 1024
-      Timeout: 120
-      Tracing: Active
-      Environment:
-        Variables:
-          PROMPT_NAME: delivery
-          SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-      Policies:
-        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
-        - Statement:
-            # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
-            # for token generation. The foundation-model ARN has a region wildcard because a
-            # global inference profile can route to any region.
-            - Effect: Allow
-              Action:
-                - bedrock:InvokeModel
-                - bedrock:InvokeModelWithResponseStream
-              Resource:
-                - arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-haiku-5-5
-    Metadata:
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: false
-        Target: es2022
-        Format: esm
-        OutExtension:
-          - .js=.mjs
-        EntryPoints:
-          - specialist.ts
-        External:
-          - '@aws-sdk/*'
-        Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
-
-  Fn09RiskAssessment:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub ${AWS::StackName}-09-risk
-      Description: Step 09 risk-assessment specialist (X-Ray)
-      CodeUri: src/steps/07-split/
-      Handler: specialist.handler
-      MemorySize: 1024
-      Timeout: 120
-      Tracing: Active
-      Environment:
-        Variables:
-          PROMPT_NAME: risk-assessment
-          SPECIALIST_MODEL_ID: global.anthropic.claude-sonnet-5-5
-      Policies:
-        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
-        - Statement:
-            # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
-            # for token generation. The foundation-model ARN has a region wildcard because a
-            # global inference profile can route to any region.
-            - Effect: Allow
-              Action:
-                - bedrock:InvokeModel
-                - bedrock:InvokeModelWithResponseStream
-              Resource:
-                - arn:aws:bedrock:*::foundation-model/anthropic.claude-sonnet-5-5
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-sonnet-5-5
-    Metadata:
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: false
-        Target: es2022
-        Format: esm
-        OutExtension:
-          - .js=.mjs
-        EntryPoints:
-          - specialist.ts
-        External:
-          - '@aws-sdk/*'
-        Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
-
-  Fn09ContractReview:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub ${AWS::StackName}-09-contract
-      Description: Step 09 contract-review specialist (X-Ray)
-      CodeUri: src/steps/07-split/
-      Handler: specialist.handler
-      MemorySize: 1024
-      Timeout: 120
-      Tracing: Active
-      Environment:
-        Variables:
-          PROMPT_NAME: contract-review
-          SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-      Policies:
-        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
-        - Statement:
-            # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
-            # for token generation. The foundation-model ARN has a region wildcard because a
-            # global inference profile can route to any region.
-            - Effect: Allow
-              Action:
-                - bedrock:InvokeModel
-                - bedrock:InvokeModelWithResponseStream
-              Resource:
-                - arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-haiku-5-5
-    Metadata:
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: false
-        Target: es2022
-        Format: esm
-        OutExtension:
-          - .js=.mjs
-        EntryPoints:
-          - specialist.ts
-        External:
-          - '@aws-sdk/*'
-        Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
-
-  # ---------------------------------------------------------------------------
-  # Step 10: OpenTelemetry plugin on the coordinator (execution mode), specialists untraced
-  # ---------------------------------------------------------------------------
-
-  Fn10Coordinator:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub ${AWS::StackName}-10-otel-coordinator
-      Description: Step 10 coordinator with the OpenTelemetry plugin, execution mode (durable)
-      CodeUri: src/steps/07-split/
-      Handler: coordinator.handler
-      MemorySize: 1536
-      Timeout: 300
       Tracing: Active
       Layers:
         - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
-          COORDINATOR_MODEL_ID: global.anthropic.claude-sonnet-5-5
-          PRICE_RESEARCH_FUNCTION: !Ref Fn10PriceResearch
-          FINANCING_FUNCTION: !Ref Fn10Financing
-          DELIVERY_FUNCTION: !Ref Fn10Delivery
-          RISK_ASSESSMENT_FUNCTION: !Ref Fn10RiskAssessment
-          CONTRACT_REVIEW_FUNCTION: !Ref Fn10ContractReview
-          OTEL_PLUGIN: execution
+          PROMPT_NAME: contract-review
+          SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
           AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
           OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
           OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
-        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicDurableExecutionRolePolicy
         - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
-        - Statement:
-            # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
-            # for token generation. The foundation-model ARN has a region wildcard because a
-            # global inference profile can route to any region.
-            - Effect: Allow
-              Action:
-                - bedrock:InvokeModel
-                - bedrock:InvokeModelWithResponseStream
-              Resource:
-                - arn:aws:bedrock:*::foundation-model/anthropic.claude-sonnet-5-5
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-sonnet-5-5
-        - Statement:
-            - Effect: Allow
-              Action: lambda:InvokeFunction
-              Resource:
-                - !GetAtt Fn10PriceResearch.Arn
-                - !GetAtt Fn10Financing.Arn
-                - !GetAtt Fn10Delivery.Arn
-                - !GetAtt Fn10RiskAssessment.Arn
-                - !GetAtt Fn10ContractReview.Arn
-      DurableConfig:
-        ExecutionTimeout: 86400
-        RetentionPeriodInDays: 7
-      AutoPublishAlias: live
-      AutoPublishAliasAllProperties: true
-    Metadata:
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: false
-        Target: es2022
-        Format: esm
-        OutExtension:
-          - .js=.mjs
-        EntryPoints:
-          - coordinator.ts
-        External:
-          - '@aws-sdk/*'
-        Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
-
-  Fn10PriceResearch:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub ${AWS::StackName}-10-price
-      Description: Step 10 price-research specialist
-      CodeUri: src/steps/07-split/
-      Handler: specialist.handler
-      MemorySize: 1024
-      Timeout: 120
-      Environment:
-        Variables:
-          PROMPT_NAME: price-research
-          SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-      Policies:
-        - Statement:
-            # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
-            # for token generation. The foundation-model ARN has a region wildcard because a
-            # global inference profile can route to any region.
-            - Effect: Allow
-              Action:
-                - bedrock:InvokeModel
-                - bedrock:InvokeModelWithResponseStream
-              Resource:
-                - arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-haiku-5-5
-    Metadata:
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: false
-        Target: es2022
-        Format: esm
-        OutExtension:
-          - .js=.mjs
-        EntryPoints:
-          - specialist.ts
-        External:
-          - '@aws-sdk/*'
-        Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
-
-  Fn10Financing:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub ${AWS::StackName}-10-financing
-      Description: Step 10 financing specialist
-      CodeUri: src/steps/07-split/
-      Handler: specialist.handler
-      MemorySize: 1024
-      Timeout: 120
-      Environment:
-        Variables:
-          PROMPT_NAME: financing
-          SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-      Policies:
-        - Statement:
-            # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
-            # for token generation. The foundation-model ARN has a region wildcard because a
-            # global inference profile can route to any region.
-            - Effect: Allow
-              Action:
-                - bedrock:InvokeModel
-                - bedrock:InvokeModelWithResponseStream
-              Resource:
-                - arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-haiku-5-5
-    Metadata:
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: false
-        Target: es2022
-        Format: esm
-        OutExtension:
-          - .js=.mjs
-        EntryPoints:
-          - specialist.ts
-        External:
-          - '@aws-sdk/*'
-        Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
-
-  Fn10Delivery:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub ${AWS::StackName}-10-delivery
-      Description: Step 10 delivery specialist
-      CodeUri: src/steps/07-split/
-      Handler: specialist.handler
-      MemorySize: 1024
-      Timeout: 120
-      Environment:
-        Variables:
-          PROMPT_NAME: delivery
-          SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-      Policies:
-        - Statement:
-            # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
-            # for token generation. The foundation-model ARN has a region wildcard because a
-            # global inference profile can route to any region.
-            - Effect: Allow
-              Action:
-                - bedrock:InvokeModel
-                - bedrock:InvokeModelWithResponseStream
-              Resource:
-                - arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-haiku-5-5
-    Metadata:
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: false
-        Target: es2022
-        Format: esm
-        OutExtension:
-          - .js=.mjs
-        EntryPoints:
-          - specialist.ts
-        External:
-          - '@aws-sdk/*'
-        Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
-
-  Fn10RiskAssessment:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub ${AWS::StackName}-10-risk
-      Description: Step 10 risk-assessment specialist
-      CodeUri: src/steps/07-split/
-      Handler: specialist.handler
-      MemorySize: 1024
-      Timeout: 120
-      Environment:
-        Variables:
-          PROMPT_NAME: risk-assessment
-          SPECIALIST_MODEL_ID: global.anthropic.claude-sonnet-5-5
-      Policies:
-        - Statement:
-            # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
-            # for token generation. The foundation-model ARN has a region wildcard because a
-            # global inference profile can route to any region.
-            - Effect: Allow
-              Action:
-                - bedrock:InvokeModel
-                - bedrock:InvokeModelWithResponseStream
-              Resource:
-                - arn:aws:bedrock:*::foundation-model/anthropic.claude-sonnet-5-5
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-sonnet-5-5
-    Metadata:
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: false
-        Target: es2022
-        Format: esm
-        OutExtension:
-          - .js=.mjs
-        EntryPoints:
-          - specialist.ts
-        External:
-          - '@aws-sdk/*'
-        Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
-
-  Fn10ContractReview:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub ${AWS::StackName}-10-contract
-      Description: Step 10 contract-review specialist
-      CodeUri: src/steps/07-split/
-      Handler: specialist.handler
-      MemorySize: 1024
-      Timeout: 120
-      Environment:
-        Variables:
-          PROMPT_NAME: contract-review
-          SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-      Policies:
         - Statement:
             # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
             # for token generation. The foundation-model ARN has a region wildcard because a
@@ -1027,7 +532,7 @@ Resources:
           - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
 
   # ---------------------------------------------------------------------------
-  # Step 11: invocation mode, same specialists as step 10
+  # Step 11: invocation mode, calls the step 07 specialists
   # ---------------------------------------------------------------------------
 
   Fn11Coordinator:
@@ -1045,11 +550,11 @@ Resources:
       Environment:
         Variables:
           COORDINATOR_MODEL_ID: global.anthropic.claude-sonnet-5-5
-          PRICE_RESEARCH_FUNCTION: !Ref Fn10PriceResearch
-          FINANCING_FUNCTION: !Ref Fn10Financing
-          DELIVERY_FUNCTION: !Ref Fn10Delivery
-          RISK_ASSESSMENT_FUNCTION: !Ref Fn10RiskAssessment
-          CONTRACT_REVIEW_FUNCTION: !Ref Fn10ContractReview
+          PRICE_RESEARCH_FUNCTION: !Ref Fn07PriceResearch
+          FINANCING_FUNCTION: !Ref Fn07Financing
+          DELIVERY_FUNCTION: !Ref Fn07Delivery
+          RISK_ASSESSMENT_FUNCTION: !Ref Fn07RiskAssessment
+          CONTRACT_REVIEW_FUNCTION: !Ref Fn07ContractReview
           OTEL_PLUGIN: invocation
           AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
           OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
@@ -1072,11 +577,11 @@ Resources:
             - Effect: Allow
               Action: lambda:InvokeFunction
               Resource:
-                - !GetAtt Fn10PriceResearch.Arn
-                - !GetAtt Fn10Financing.Arn
-                - !GetAtt Fn10Delivery.Arn
-                - !GetAtt Fn10RiskAssessment.Arn
-                - !GetAtt Fn10ContractReview.Arn
+                - !GetAtt Fn07PriceResearch.Arn
+                - !GetAtt Fn07Financing.Arn
+                - !GetAtt Fn07Delivery.Arn
+                - !GetAtt Fn07RiskAssessment.Arn
+                - !GetAtt Fn07ContractReview.Arn
       DurableConfig:
         ExecutionTimeout: 86400
         RetentionPeriodInDays: 7
@@ -1092,312 +597,6 @@ Resources:
           - .js=.mjs
         EntryPoints:
           - coordinator.ts
-        External:
-          - '@aws-sdk/*'
-        Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
-
-  # ---------------------------------------------------------------------------
-  # Step 12: every function traced, context propagated across invocations
-  # ---------------------------------------------------------------------------
-
-  Fn12Coordinator:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub ${AWS::StackName}-12-otel-all-coordinator
-      Description: Step 12 coordinator, all functions traced (durable)
-      CodeUri: src/steps/07-split/
-      Handler: coordinator.handler
-      MemorySize: 1536
-      Timeout: 300
-      Tracing: Active
-      Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
-      Environment:
-        Variables:
-          COORDINATOR_MODEL_ID: global.anthropic.claude-sonnet-5-5
-          PRICE_RESEARCH_FUNCTION: !Ref Fn12PriceResearch
-          FINANCING_FUNCTION: !Ref Fn12Financing
-          DELIVERY_FUNCTION: !Ref Fn12Delivery
-          RISK_ASSESSMENT_FUNCTION: !Ref Fn12RiskAssessment
-          CONTRACT_REVIEW_FUNCTION: !Ref Fn12ContractReview
-          OTEL_PLUGIN: execution
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
-          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
-          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
-      Policies:
-        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicDurableExecutionRolePolicy
-        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
-        - Statement:
-            # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
-            # for token generation. The foundation-model ARN has a region wildcard because a
-            # global inference profile can route to any region.
-            - Effect: Allow
-              Action:
-                - bedrock:InvokeModel
-                - bedrock:InvokeModelWithResponseStream
-              Resource:
-                - arn:aws:bedrock:*::foundation-model/anthropic.claude-sonnet-5-5
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-sonnet-5-5
-        - Statement:
-            - Effect: Allow
-              Action: lambda:InvokeFunction
-              Resource:
-                - !GetAtt Fn12PriceResearch.Arn
-                - !GetAtt Fn12Financing.Arn
-                - !GetAtt Fn12Delivery.Arn
-                - !GetAtt Fn12RiskAssessment.Arn
-                - !GetAtt Fn12ContractReview.Arn
-      DurableConfig:
-        ExecutionTimeout: 86400
-        RetentionPeriodInDays: 7
-      AutoPublishAlias: live
-      AutoPublishAliasAllProperties: true
-    Metadata:
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: false
-        Target: es2022
-        Format: esm
-        OutExtension:
-          - .js=.mjs
-        EntryPoints:
-          - coordinator.ts
-        External:
-          - '@aws-sdk/*'
-        Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
-
-  Fn12PriceResearch:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub ${AWS::StackName}-12-price
-      Description: Step 12 price-research specialist (OpenTelemetry layer)
-      CodeUri: src/steps/07-split/
-      Handler: specialist.handler
-      MemorySize: 1024
-      Timeout: 120
-      Tracing: Active
-      Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
-      Environment:
-        Variables:
-          PROMPT_NAME: price-research
-          SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
-          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
-          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
-      Policies:
-        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
-        - Statement:
-            # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
-            # for token generation. The foundation-model ARN has a region wildcard because a
-            # global inference profile can route to any region.
-            - Effect: Allow
-              Action:
-                - bedrock:InvokeModel
-                - bedrock:InvokeModelWithResponseStream
-              Resource:
-                - arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-haiku-5-5
-    Metadata:
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: false
-        Target: es2022
-        Format: esm
-        OutExtension:
-          - .js=.mjs
-        EntryPoints:
-          - specialist.ts
-        External:
-          - '@aws-sdk/*'
-        Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
-
-  Fn12Financing:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub ${AWS::StackName}-12-financing
-      Description: Step 12 financing specialist (OpenTelemetry layer)
-      CodeUri: src/steps/07-split/
-      Handler: specialist.handler
-      MemorySize: 1024
-      Timeout: 120
-      Tracing: Active
-      Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
-      Environment:
-        Variables:
-          PROMPT_NAME: financing
-          SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
-          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
-          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
-      Policies:
-        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
-        - Statement:
-            # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
-            # for token generation. The foundation-model ARN has a region wildcard because a
-            # global inference profile can route to any region.
-            - Effect: Allow
-              Action:
-                - bedrock:InvokeModel
-                - bedrock:InvokeModelWithResponseStream
-              Resource:
-                - arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-haiku-5-5
-    Metadata:
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: false
-        Target: es2022
-        Format: esm
-        OutExtension:
-          - .js=.mjs
-        EntryPoints:
-          - specialist.ts
-        External:
-          - '@aws-sdk/*'
-        Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
-
-  Fn12Delivery:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub ${AWS::StackName}-12-delivery
-      Description: Step 12 delivery specialist (OpenTelemetry layer)
-      CodeUri: src/steps/07-split/
-      Handler: specialist.handler
-      MemorySize: 1024
-      Timeout: 120
-      Tracing: Active
-      Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
-      Environment:
-        Variables:
-          PROMPT_NAME: delivery
-          SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
-          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
-          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
-      Policies:
-        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
-        - Statement:
-            # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
-            # for token generation. The foundation-model ARN has a region wildcard because a
-            # global inference profile can route to any region.
-            - Effect: Allow
-              Action:
-                - bedrock:InvokeModel
-                - bedrock:InvokeModelWithResponseStream
-              Resource:
-                - arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-haiku-5-5
-    Metadata:
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: false
-        Target: es2022
-        Format: esm
-        OutExtension:
-          - .js=.mjs
-        EntryPoints:
-          - specialist.ts
-        External:
-          - '@aws-sdk/*'
-        Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
-
-  Fn12RiskAssessment:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub ${AWS::StackName}-12-risk
-      Description: Step 12 risk-assessment specialist (OpenTelemetry layer)
-      CodeUri: src/steps/07-split/
-      Handler: specialist.handler
-      MemorySize: 1024
-      Timeout: 120
-      Tracing: Active
-      Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
-      Environment:
-        Variables:
-          PROMPT_NAME: risk-assessment
-          SPECIALIST_MODEL_ID: global.anthropic.claude-sonnet-5-5
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
-          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
-          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
-      Policies:
-        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
-        - Statement:
-            # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
-            # for token generation. The foundation-model ARN has a region wildcard because a
-            # global inference profile can route to any region.
-            - Effect: Allow
-              Action:
-                - bedrock:InvokeModel
-                - bedrock:InvokeModelWithResponseStream
-              Resource:
-                - arn:aws:bedrock:*::foundation-model/anthropic.claude-sonnet-5-5
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-sonnet-5-5
-    Metadata:
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: false
-        Target: es2022
-        Format: esm
-        OutExtension:
-          - .js=.mjs
-        EntryPoints:
-          - specialist.ts
-        External:
-          - '@aws-sdk/*'
-        Banner:
-          - js=import { createRequire as __bannerCreateRequire } from 'module'; const require = __bannerCreateRequire(import.meta.url);
-
-  Fn12ContractReview:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub ${AWS::StackName}-12-contract
-      Description: Step 12 contract-review specialist (OpenTelemetry layer)
-      CodeUri: src/steps/07-split/
-      Handler: specialist.handler
-      MemorySize: 1024
-      Timeout: 120
-      Tracing: Active
-      Layers:
-        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
-      Environment:
-        Variables:
-          PROMPT_NAME: contract-review
-          SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
-          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
-          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
-      Policies:
-        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
-        - Statement:
-            # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
-            # for token generation. The foundation-model ARN has a region wildcard because a
-            # global inference profile can route to any region.
-            - Effect: Allow
-              Action:
-                - bedrock:InvokeModel
-                - bedrock:InvokeModelWithResponseStream
-              Resource:
-                - arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-haiku-5-5
-    Metadata:
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: false
-        Target: es2022
-        Format: esm
-        OutExtension:
-          - .js=.mjs
-        EntryPoints:
-          - specialist.ts
         External:
           - '@aws-sdk/*'
         Banner:

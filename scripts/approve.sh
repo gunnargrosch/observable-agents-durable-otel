@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 #
-# Complete the approval callback of a suspended step 02, 03, 06, 07 to 12 or 14 execution, the
+# Complete the approval callback of a suspended step 02, 03, 06, 07, 08, 11 or 14 execution, the
 # way a person approving a purchase would. Finds the newest running execution of
 # the step's function, reads the callback ID from its history and sends the result.
 #
-# Usage: scripts/approve.sh [02|03|06|07|08|09|10|11|12|14] [--reject]    (default step: 02)
+# Usage: scripts/approve.sh [02|03|06|07|08|11|14] [--reject]    (default step: 02)
 # Environment: AWS_PROFILE (default: your AWS CLI default), AWS_REGION (default: the region of your AWS CLI profile),
 #              STACK (default observable-agents), EXECUTION_ARN to pick one execution
 
@@ -18,9 +18,9 @@ approved="true"
 notes="Approved"
 for arg in "$@"; do
   case "$arg" in
-    02|03|06|07|08|09|10|11|12|14) step="$arg" ;;
+    02|03|06|07|08|11|14) step="$arg" ;;
     --reject) approved="false"; notes="Rejected" ;;
-    *) echo "Usage: approve.sh [02|03|06|07|08|09|10|11|12|14] [--reject]" >&2; exit 1 ;;
+    *) echo "Usage: approve.sh [02|03|06|07|08|11|14] [--reject]" >&2; exit 1 ;;
   esac
 done
 
@@ -30,10 +30,7 @@ case "$step" in
   06) suffix="06-agent-approval" ;;
   07) suffix="07-coordinator" ;;
   08) suffix="08-job-coordinator" ;;
-  09) suffix="09-xray-coordinator" ;;
-  10) suffix="10-otel-coordinator" ;;
   11) suffix="11-otel-invocation-coordinator" ;;
-  12) suffix="12-otel-all-coordinator" ;;
   14) suffix="14-business-context-coordinator" ;;
 esac
 functionName="${STACK}-${suffix}"

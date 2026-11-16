@@ -107,15 +107,14 @@ const callbackPolicy = (coordinatorSuffix) => `- Statement:
  * One AWS::Serverless::Function.
  *
  * durable    adds DurableConfig and an alias (durable functions need a qualified ARN)
- * xray       Tracing: Active
- * otelLayer  ADOT Node.js layer and wrapper script
+ * otelLayer  OpenTelemetry layer, wrapper script and Tracing: Active
  * bundleAwsSdk  bundle the AWS SDK instead of using the runtime's copy (the durable
  *             callback commands need a recent client)
  */
-function fn({ id, suffix, description, dir, handlerFile, memory, timeout, durable, executionTimeout, xray, otelLayer, bundleAwsSdk = false, env = {}, policies = [] }) {
+function fn({ id, suffix, description, dir, handlerFile, memory, timeout, durable, executionTimeout, otelLayer, bundleAwsSdk = false, env = {}, policies = [] }) {
   const environment = { ...env }
   if (otelLayer) Object.assign(environment, { AWS_LAMBDA_EXEC_WRAPPER: ADOT.wrapper, ...ADOT.env })
-  const allPolicies = [...(durable ? [`- ${DURABLE_POLICY}`] : []), ...(xray || otelLayer ? [`- ${XRAY_POLICY}`] : []), ...(otelLayer ? ADOT.policies.map((policy) => `- ${policy}`) : []), ...policies]
+  const allPolicies = [...(durable ? [`- ${DURABLE_POLICY}`] : []), ...(otelLayer ? [`- ${XRAY_POLICY}`] : []), ...(otelLayer ? ADOT.policies.map((policy) => `- ${policy}`) : []), ...policies]
 
   const parts = [
     `  ${id}:`,
@@ -128,7 +127,7 @@ function fn({ id, suffix, description, dir, handlerFile, memory, timeout, durabl
     `      MemorySize: ${memory}`,
     `      Timeout: ${timeout}`,
   ]
-  if (xray || otelLayer) parts.push(`      Tracing: Active`)
+  if (otelLayer) parts.push(`      Tracing: Active`)
   if (otelLayer) parts.push(`      Layers:`, `        - ${ADOT.arn}`)
   if (Object.keys(environment).length > 0) {
     parts.push(`      Environment:`, `        Variables:`)
@@ -173,17 +172,16 @@ const section = (title) => `  # ${'-'.repeat(75)}\n  # ${title}\n  # ${'-'.repea
 // ---------------------------------------------------------------------------
 
 /** Five specialist functions for one step. */
-function specialistSet({ step, dir, handlerFile = 'specialist', xray = false, otelLayer = false, mockCapable = false }) {
+function specialistSet({ step, dir, handlerFile = 'specialist', otelLayer = false, mockCapable = false }) {
   return SPECIALISTS.map((specialist) => fn({
     id: `Fn${step}${specialist.key}`,
     suffix: `${step}-${specialist.slug}`,
-    description: `Step ${step} ${specialist.prompt} specialist${otelLayer ? ' (OpenTelemetry layer)' : xray ? ' (X-Ray)' : ''}${mockCapable ? ', mock and fault injection' : ''}`,
+    description: `Step ${step} ${specialist.prompt} specialist${otelLayer ? ' (OpenTelemetry layer)' : ''}${mockCapable ? ', mock and fault injection' : ''}`,
     dir,
     handlerFile,
     memory: 1024,
     timeout: 120,
     durable: false,
-    xray,
     otelLayer,
     env: {
       PROMPT_NAME: specialist.prompt,
@@ -194,7 +192,7 @@ function specialistSet({ step, dir, handlerFile = 'specialist', xray = false, ot
 }
 
 /** One coordinator function that calls the specialist set with the same step prefix. */
-function coordinator({ id, suffix, description, dir, specialistStep, xray = false, otelLayer = false, otelPlugin, extraEnv = {}, extraPolicies = [] }) {
+function coordinator({ id, suffix, description, dir, specialistStep, otelLayer = false, otelPlugin, extraEnv = {}, extraPolicies = [] }) {
   const env = {
     COORDINATOR_MODEL_ID: `global.${MODELS.CoordinatorModelId}`,
     ...Object.fromEntries(SPECIALISTS.map((s) => [s.envVar, `!Ref Fn${specialistStep}${s.key}`])),
@@ -211,7 +209,6 @@ function coordinator({ id, suffix, description, dir, specialistStep, xray = fals
     timeout: 300,
     durable: true,
     executionTimeout: 86400,
-    xray,
     otelLayer,
     env,
     policies: [
@@ -244,9 +241,9 @@ resources.push(fn({
   policies: [bedrockPolicy(['SpecialistModelId'])],
 }))
 resources.push(fn({
-  id: 'Fn05Agent', suffix: '05-agent', description: 'Step 05 Strands agent in one durable step',
+  id: 'Fn05Agent', suffix: '05-agent', description: 'Step 05 Strands agent in one durable step, traced',
   dir: '05-agent', handlerFile: 'handler', memory: 1024, timeout: 120, durable: true, executionTimeout: 900,
-  env: { SPECIALIST_MODEL_ID: `global.${MODELS.SpecialistModelId}` },
+  otelLayer: true, env: { SPECIALIST_MODEL_ID: `global.${MODELS.SpecialistModelId}`, OTEL_PLUGIN: 'execution' },
   policies: [bedrockPolicy(['SpecialistModelId'])],
 }))
 resources.push(fn({
@@ -256,39 +253,18 @@ resources.push(fn({
   policies: [bedrockPolicy(['SpecialistModelId'])],
 }))
 
-resources.push(section('Step 07: coordinator with five isolated specialists, no tracing'))
+resources.push(section('Step 07: coordinator with five isolated specialists, every function traced'))
 resources.push(coordinator({
-  id: 'Fn07Coordinator', suffix: '07-coordinator', description: 'Step 07 coordinator',
-  dir: '07-split', specialistStep: '07',
+  id: 'Fn07Coordinator', suffix: '07-coordinator', description: 'Step 07 coordinator with the OpenTelemetry plugin, execution mode',
+  dir: '07-split', specialistStep: '07', otelLayer: true, otelPlugin: 'execution',
 }))
-resources.push(...specialistSet({ step: '07', dir: '07-split' }))
+resources.push(...specialistSet({ step: '07', dir: '07-split', otelLayer: true }))
 
-resources.push(section('Step 09: the same functions with X-Ray active tracing'))
-resources.push(coordinator({
-  id: 'Fn09Coordinator', suffix: '09-xray-coordinator', description: 'Step 09 coordinator with X-Ray',
-  dir: '07-split', specialistStep: '09', xray: true,
-}))
-resources.push(...specialistSet({ step: '09', dir: '07-split', xray: true }))
-
-resources.push(section('Step 10: OpenTelemetry plugin on the coordinator (execution mode), specialists untraced'))
-resources.push(coordinator({
-  id: 'Fn10Coordinator', suffix: '10-otel-coordinator', description: 'Step 10 coordinator with the OpenTelemetry plugin, execution mode',
-  dir: '07-split', specialistStep: '10', otelLayer: true, otelPlugin: 'execution',
-}))
-resources.push(...specialistSet({ step: '10', dir: '07-split' }))
-
-resources.push(section('Step 11: invocation mode, same specialists as step 10'))
+resources.push(section('Step 11: invocation mode, calls the step 07 specialists'))
 resources.push(coordinator({
   id: 'Fn11Coordinator', suffix: '11-otel-invocation-coordinator', description: 'Step 11 coordinator with the OpenTelemetry plugin, invocation mode',
-  dir: '07-split', specialistStep: '10', otelLayer: true, otelPlugin: 'invocation',
+  dir: '07-split', specialistStep: '07', otelLayer: true, otelPlugin: 'invocation',
 }))
-
-resources.push(section('Step 12: every function traced, context propagated across invocations'))
-resources.push(coordinator({
-  id: 'Fn12Coordinator', suffix: '12-otel-all-coordinator', description: 'Step 12 coordinator, all functions traced',
-  dir: '07-split', specialistStep: '12', otelLayer: true, otelPlugin: 'execution',
-}))
-resources.push(...specialistSet({ step: '12', dir: '07-split', otelLayer: true }))
 
 resources.push(section('Step 03: replay-safe logging'))
 resources.push(fn({

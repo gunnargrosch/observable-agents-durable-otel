@@ -10,3 +10,6 @@ research/
 reviews/
 .demo/
 
+# Local talk notes, not part of the demo. Build the guide with: node scripts/build-talk-guide.mjs
+docs/talk/
+scripts/build-talk-guide.mjs

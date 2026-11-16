@@ -3,7 +3,7 @@
 # Invoke one step's function, wait for the durable execution to finish and print
 # the result. Usage: scripts/run-step.sh <step> [payload-file]
 #
-# Steps: 01 02 03 04 05 06 07 08 09 10 11 12 14   (07 also takes src/steps/07-split/request-laptop.json for a shorter run)
+# Steps: 01 02 03 04 05 06 07 08 11 14   (07 also takes src/steps/07-split/request-laptop.json for a shorter run)
 # Environment: AWS_PROFILE (default: your AWS CLI default), AWS_REGION (default: the region of your AWS CLI profile),
 #              STACK (default observable-agents), VERBOSE=1 for the full execution JSON,
 #              AUTO_APPROVE=1 to complete the approval callback of steps 02, 03, 06 and of a
@@ -26,10 +26,7 @@ case "$step" in
   06) suffix="06-agent-approval";                payload="$ROOT/src/steps/06-agent-approval/request.json" ;;
   07) suffix="07-coordinator";                   payload="$ROOT/src/steps/07-split/request.json" ;;
   08) suffix="08-job-coordinator";               payload="$ROOT/src/steps/08-long-running-job/request.json" ;;
-  09) suffix="09-xray-coordinator";              payload="$ROOT/src/steps/07-split/request.json" ;;
-  10) suffix="10-otel-coordinator";              payload="$ROOT/src/steps/07-split/request.json" ;;
   11) suffix="11-otel-invocation-coordinator";   payload="$ROOT/src/steps/07-split/request.json" ;;
-  12) suffix="12-otel-all-coordinator";          payload="$ROOT/src/steps/07-split/request.json" ;;
   14) suffix="14-business-context-coordinator";  payload="$ROOT/src/steps/14-business-context/request.json" ;;
   *) echo "Unknown step: $step (steps 13 and 15 are queries, see the README)" >&2; exit 1 ;;
 esac
@@ -61,7 +58,7 @@ echo "Console:  ${functionUrl}"
 echo "Logs:     ${logsUrl}"
 
 # Steps 02, 03 and 06 suspend until a callback is completed, and so do the coordinators
-# (07 to 12, 14) when the payload sets requireApproval (request-approval.json).
+# (07, 08, 11, 14) when the payload sets requireApproval (request-approval.json).
 # AUTO_APPROVE=1 completes the callback for unattended runs (pre-run-all.sh). Otherwise run
 # scripts/approve.sh in another terminal, with --reject to turn the purchase down.
 needsApproval=0
@@ -116,7 +113,7 @@ fi
 # Only the functions with tracing on produce a trace. The others still get a trace ID
 # from Lambda, but nothing is recorded under it, so no link is printed for them.
 case "$step" in
-  03|08|09|10|11|12|14) traced=1 ;;
+  03|05|07|08|11|14) traced=1 ;;
   *) traced=0 ;;
 esac
 
