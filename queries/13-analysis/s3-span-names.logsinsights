@@ -1,6 +1,7 @@
 # Log group: aws/spans
 # S3: which operations get their own span? Durable operations, agent loop cycles and model calls.
-filter traceId in $TRACE_IDS
+# Lambda platform spans (LambdaService, LambdaExecutionEnvironment, Init, Overhead) are left out.
+filter traceId in $TRACE_IDS and name not like /LambdaService|LambdaExecutionEnvironment|^Init|^Overhead|Dwell Time/
 | stats latest(name) as spanName by traceId, spanId
 | stats count() as occurrences by traceId, spanName
 | sort traceId, occurrences desc

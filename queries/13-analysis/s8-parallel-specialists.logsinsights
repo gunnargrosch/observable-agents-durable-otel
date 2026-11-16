@@ -3,6 +3,7 @@
 # start time. Compare the start times: they begin together, and the slowest specialist
 # sets the length of the run.
 # Usage: ... TRACE_ID='"<traceId>"'
-filter traceId = $TRACE_ID and name in ["price-research", "financing", "delivery", "risk-assessment", "contract-review"]
+# Each specialist has a branch span and an invoke span with the same name; the invoke span is the call.
+filter traceId = $TRACE_ID and attributes.durable.operation.type = "CHAINED_INVOKE"
 | stats latest(startTimeUnixNano) as startedAtNs, latest(durationNano) / 1000000000 as seconds by name, spanId
 | sort startedAtNs asc

@@ -1,7 +1,8 @@
 # Log group: aws/spans
 # S2: which functions end up in the same trace? Proof of context propagation: the
 # coordinator and all five specialists share one trace in step 07.
-filter traceId in $TRACE_IDS
+# Lambda platform spans (Init, Overhead) have no function as service.name, so they are left out.
+filter traceId in $TRACE_IDS and resource.attributes.service.name like /^observable-agents-/
 | stats latest(resource.attributes.service.name) as service by traceId, spanId
 | stats count() as spans by traceId, service
 | sort traceId, spans desc

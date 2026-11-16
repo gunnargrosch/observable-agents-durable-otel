@@ -1,6 +1,6 @@
 # Log group: /{stack}/durable-execution-telemetry
 # Duration by purchase value band: are the expensive purchases the slow ones?
 filter status = "SUCCEEDED"
-| stats count(*) as executions, avg(durationMs) as avgMs, pct(durationMs, 95) as p95Ms, max(durationMs) as maxMs
+| stats count(*) as executions, avg(durationMs) as avgMs, pct(durationMs, 95) as p95Ms, max(durationMs) as maxMs, min(input.valueUsd) as fromUsd
   by input.valueBand
-| sort input.valueBand
+| sort fromUsd

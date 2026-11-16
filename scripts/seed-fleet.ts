@@ -17,15 +17,10 @@
  * the CloudWatch alarm.
  */
 
-import { execFile } from 'node:child_process'
-import { promisify } from 'node:util'
 import { parseArgs } from 'node:util'
-import { writeFileSync, mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { randomBytes } from 'node:crypto'
+import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda'
 import { selectSpecialists, type PurchaseCategory, type SpecialistName } from '../src/lib/business.js'
-
-const run = promisify(execFile)
 
 const { values } = parseArgs({
   options: {
@@ -43,7 +38,18 @@ const concurrency = Number(values.concurrency)
 const withJobs = values['with-jobs'] === true
 const functionName = `${values.stack}-${withJobs ? '08-job-coordinator' : '14-business-context-coordinator'}:live`
 const runId = Date.now().toString(36)
-const profileArguments = process.env.AWS_PROFILE ? ['--profile', process.env.AWS_PROFILE] : []
+const lambda = new LambdaClient({})
+
+// Lambda's own sampling traces 1 request per second plus 5 percent of the rest, and ignores
+// X-Ray sampling rules. A seeded fleet starts several executions per second, so without this
+// a third of them, failures included, would have no trace. Lambda honours an upstream
+// decision, so every invoke carries a new trace ID with Sampled=1.
+lambda.middlewareStack.add((next) => async (args) => {
+  const request = args.request as { headers: Record<string, string> }
+  const traceId = `1-${Math.floor(Date.now() / 1000).toString(16)}-${randomBytes(12).toString('hex')}`
+  request.headers['X-Amzn-Trace-Id'] = `Root=${traceId};Sampled=1`
+  return next(args)
+}, { step: 'build', name: 'sampledTraceHeader' })
 
 // Deterministic pseudo-random numbers so a fleet can be reproduced.
 function mulberry32(seed: number) {
@@ -120,23 +126,15 @@ function buildBaseRequest(index: number): FleetRequest {
   return { purchase, mock: true }
 }
 
-const workingDirectory = mkdtempSync(join(tmpdir(), 'seed-fleet-'))
-
 async function invoke(index: number): Promise<{ ok: boolean; request: FleetRequest }> {
   const request = buildRequest(index)
-  const payloadPath = join(workingDirectory, `payload-${index}.json`)
-  writeFileSync(payloadPath, JSON.stringify(request))
   try {
-    await run('aws', [
-      'lambda', 'invoke',
-      ...profileArguments,
-      '--function-name', functionName,
-      '--invocation-type', 'Event',
-      '--durable-execution-name', `fleet-${runId}-${index}`,
-      '--cli-binary-format', 'raw-in-base64-out',
-      '--payload', `fileb://${payloadPath}`,
-      '/dev/null',
-    ])
+    await lambda.send(new InvokeCommand({
+      FunctionName: functionName,
+      InvocationType: 'Event',
+      DurableExecutionName: `fleet-${runId}-${index}`,
+      Payload: Buffer.from(JSON.stringify(request)),
+    }))
     return { ok: true, request }
   } catch (error) {
     console.error(`Invoke ${index} failed: ${error instanceof Error ? error.message : String(error)}`)
