@@ -16,6 +16,7 @@ import {
 import { Agent, tool } from '@strands-agents/sdk'
 import { z } from 'zod'
 import { createModel, SPECIALIST_MODEL } from '../../lib/models.js'
+import { loadOtelPlugins } from '../../lib/otel.js'
 
 const agentEventSchema = z.object({
   request: z.string().min(1),
@@ -66,4 +67,4 @@ export const handler = withDurableExecution(async (
   }, { retryStrategy: bedrockRetry })
 
   return { status: 'completed', answer }
-})
+}, { plugins: loadOtelPlugins() })

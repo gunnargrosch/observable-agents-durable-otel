@@ -5,8 +5,10 @@
  * shorten step A's answer, then fails on its first attempt (failStepBAttempts).
  * On the retry the handler replays from the top: step A returns its checkpointed
  * text without calling Bedrock again, only step B calls the model again.
- * Every real model call is logged with its Bedrock request ID so the replay is
- * visible in CloudWatch.
+ * Every real model call is logged with its Bedrock request ID, through
+ * context.logger, so the replay is visible in CloudWatch without duplicate lines.
+ * The OpenTelemetry plugin from step 03 is on: the trace shows both attempts of
+ * step B and the model call inside each.
  */
 
 import {
@@ -15,6 +17,7 @@ import {
 } from '@aws/durable-execution-sdk-js'
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime'
 import { z } from 'zod'
+import { loadOtelPlugins } from '../../lib/otel.js'
 
 const MODEL_ID = process.env.SPECIALIST_MODEL_ID ?? 'global.anthropic.claude-haiku-5-5'
 const bedrock = new BedrockRuntimeClient({})
@@ -48,17 +51,17 @@ export const handler = withDurableExecution(async (
 ): Promise<Record<string, unknown>> => {
   const event = modelReplayEventSchema.parse(rawEvent)
 
-  console.log(JSON.stringify({ event: 'handler_invoked', requestId: context.lambdaContext.awsRequestId }))
+  context.logger.info('handler_started')
 
   const stepA = await context.step('model-a', async () => {
     const { text, bedrockRequestId } = await converse(event.prompt)
-    console.log(JSON.stringify({ event: 'step_a_bedrock_call', bedrockRequestId }))
+    context.logger.info('step_a_bedrock_call', { bedrockRequestId })
     return text
   })
 
   const stepB = await context.step('model-b', async (stepContext) => {
     const { text, bedrockRequestId } = await converse(`Shorten this to five words: ${stepA}`)
-    console.log(JSON.stringify({ event: 'step_b_bedrock_call', attempt: stepContext.attempt, bedrockRequestId }))
+    context.logger.info('step_b_bedrock_call', { attempt: stepContext.attempt, bedrockRequestId })
     // Raised after the model returned, so the retry visibly repeats the model call.
     if (stepContext.attempt <= event.failStepBAttempts) {
       throw new SimulatedStepFailure(`Simulated failure of step B on attempt ${stepContext.attempt}`)
@@ -72,4 +75,4 @@ export const handler = withDurableExecution(async (
   })
 
   return { status: 'completed', modelId: MODEL_ID, stepA, stepB, failStepBAttempts: event.failStepBAttempts }
-})
+}, { plugins: loadOtelPlugins() })

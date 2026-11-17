@@ -9,5 +9,6 @@ filter ispresent(output.specialists.priceResearch)
         sum(strcontains(output.specialists.delivery, "failed")) as delivery,
         sum(strcontains(output.specialists.riskAssessment, "failed")) as riskAssessment,
         sum(strcontains(output.specialists.contractReview, "failed")) as contractReview
+        , min(input.valueUsd) as fromUsd
   by input.valueBand
-| sort input.valueBand
+| sort fromUsd

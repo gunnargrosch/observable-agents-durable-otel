@@ -1,6 +1,10 @@
 # Log group: aws/spans
-# S4: what do the model calls cost in time? One row per Bedrock streaming call.
-filter traceId in $TRACE_IDS and name = "BedrockRuntime.ConverseStream"
-| stats latest(durationNano) / 1000000000 as seconds, latest(resource.attributes.service.name) as callingFunction by traceId, spanId
+# S4: what do the model calls cost in time and tokens? One row per Bedrock call. With the
+# distro layer the SDK span is named "chat <model>" (GenAI semantic conventions), with the
+# Bedrock API call in rpc.method.
+filter traceId in $TRACE_IDS and attributes.rpc.method = "ConverseStream"
+| stats latest(durationNano) / 1000000000 as seconds, latest(attributes.gen_ai.request.model) as model,
+        latest(attributes.gen_ai.usage.input_tokens) as inputTokens, latest(attributes.gen_ai.usage.output_tokens) as outputTokens,
+        latest(resource.attributes.service.name) as callingFunction by traceId, spanId
 | sort seconds desc
 | limit 20

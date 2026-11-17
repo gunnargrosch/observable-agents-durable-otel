@@ -28,7 +28,7 @@ requestDirectory() {
     04) echo "04-model-replay" ;;
     05) echo "05-agent" ;;
     06) echo "06-agent-approval" ;;
-    07|09|10|11|12) echo "07-split" ;;
+    07|11) echo "07-split" ;;
     08) echo "08-long-running-job" ;;
     14) echo "14-business-context" ;;
   esac
@@ -45,13 +45,12 @@ showMenu() {
   bold "COM326 demo (stack ${STACK:-observable-agents}, region ${AWS_REGION})"
   cat <<'EOF'
   01 retry                         08 long-running job
-  02 callback (approval)           09 X-Ray tracing
-  03 replay-safe logging           10 OpenTelemetry, execution mode
-  04 model replay                  11 OpenTelemetry, invocation mode
-  05 agent                         12 OpenTelemetry, every function
-  06 agent plus approval           13 span analysis (queries)
-  07 coordinator and specialists   14 business context
-                                   15 investigation (queries)
+  02 callback (approval)           11 OpenTelemetry, invocation mode
+  03 replay-safe logging           13 span analysis (queries)
+  04 model replay                  14 business context
+  05 agent                         15 investigation (queries)
+  06 agent plus approval
+  07 coordinator and specialists
   f fleet queries (step 14)   j job queries (step 08)
   s seed the fleet            q quit
 EOF
@@ -175,7 +174,7 @@ while true; do
   printf 'Choose: '
   read -r selection || exit 0
   case "$selection" in
-    01|02|03|04|05|06|07|08|09|10|11|12|14) runStep "$selection" ;;
+    01|02|03|04|05|06|07|08|11|14) runStep "$selection" ;;
     13) runQuery "13-analysis" ;;
     15) runQuery "15-investigation" ;;
     f|F) runQuery "14-fleet" ;;

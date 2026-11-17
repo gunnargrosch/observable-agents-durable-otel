@@ -2,7 +2,7 @@
 #
 # Show what differs between two functions in template.yaml.
 # Usage: scripts/diff-fn.sh <FunctionLogicalId> <FunctionLogicalId>
-# Example: scripts/diff-fn.sh Fn07Coordinator Fn10Coordinator
+# Example: scripts/diff-fn.sh Fn07Coordinator Fn11Coordinator
 
 set -euo pipefail
 

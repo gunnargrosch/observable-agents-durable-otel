@@ -28,8 +28,13 @@ groups="${groupsLine//\{stack\}/$STACK}"
 for argument in "$@"; do
   key="${argument%%=*}"
   value="${argument#*=}"
+  # An empty value would turn a filter like `@message like "$TRACE_ID"` into match-everything.
+  if [[ -z "$value" ]]; then echo "run-query.sh: $key is empty" >&2; exit 1; fi
   query="${query//\$$key/$value}"
 done
+if missing=$(grep -o '\$[A-Z_][A-Z_]*' <<< "$query" | sort -u | tr '\n' ' ') && [[ -n "$missing" ]]; then
+  echo "run-query.sh: no value for $missing" >&2; exit 1
+fi
 
 IFS=',' read -r -a groupArray <<< "$groups"
 trimmedGroups=()
