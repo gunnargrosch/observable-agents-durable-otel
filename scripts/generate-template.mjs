@@ -235,9 +235,9 @@ resources.push(fn({
   dir: '02-callback', handlerFile: 'handler', memory: 256, timeout: 60, durable: true, executionTimeout: 3600,
 }))
 resources.push(fn({
-  id: 'Fn04ModelReplay', suffix: '04-model-replay', description: 'Step 04 model call replayed from checkpoint',
+  id: 'Fn04ModelReplay', suffix: '04-model-replay', description: 'Step 04 model call replayed from checkpoint, traced',
   dir: '04-model-replay', handlerFile: 'handler', memory: 256, timeout: 120, durable: true, executionTimeout: 900,
-  env: { SPECIALIST_MODEL_ID: `global.${MODELS.SpecialistModelId}` },
+  otelLayer: true, env: { SPECIALIST_MODEL_ID: `global.${MODELS.SpecialistModelId}`, OTEL_PLUGIN: 'execution' },
   policies: [bedrockPolicy(['SpecialistModelId'])],
 }))
 resources.push(fn({
@@ -247,9 +247,9 @@ resources.push(fn({
   policies: [bedrockPolicy(['SpecialistModelId'])],
 }))
 resources.push(fn({
-  id: 'Fn06AgentApproval', suffix: '06-agent-approval', description: 'Step 06 agent, then a callback that waits for approval',
+  id: 'Fn06AgentApproval', suffix: '06-agent-approval', description: 'Step 06 agent, then a callback that waits for approval, traced',
   dir: '06-agent-approval', handlerFile: 'handler', memory: 1024, timeout: 120, durable: true, executionTimeout: 900,
-  env: { SPECIALIST_MODEL_ID: `global.${MODELS.SpecialistModelId}` },
+  otelLayer: true, env: { SPECIALIST_MODEL_ID: `global.${MODELS.SpecialistModelId}`, OTEL_PLUGIN: 'execution' },
   policies: [bedrockPolicy(['SpecialistModelId'])],
 }))
 

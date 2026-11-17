@@ -113,7 +113,7 @@ fi
 # Only the functions with tracing on produce a trace. The others still get a trace ID
 # from Lambda, but nothing is recorded under it, so no link is printed for them.
 case "$step" in
-  03|05|07|08|11|14) traced=1 ;;
+  03|04|05|06|07|08|11|14) traced=1 ;;
   *) traced=0 ;;
 esac
 

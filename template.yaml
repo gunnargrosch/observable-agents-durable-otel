@@ -86,16 +86,24 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub ${AWS::StackName}-04-model-replay
-      Description: Step 04 model call replayed from checkpoint (durable)
+      Description: Step 04 model call replayed from checkpoint, traced (durable)
       CodeUri: src/steps/04-model-replay/
       Handler: handler.handler
       MemorySize: 256
       Timeout: 120
+      Tracing: Active
+      Layers:
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
+          OTEL_PLUGIN: execution
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicDurableExecutionRolePolicy
+        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
         - Statement:
             # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
             # for token generation. The foundation-model ARN has a region wildcard because a
@@ -184,16 +192,24 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub ${AWS::StackName}-06-agent-approval
-      Description: Step 06 agent, then a callback that waits for approval (durable)
+      Description: Step 06 agent, then a callback that waits for approval, traced (durable)
       CodeUri: src/steps/06-agent-approval/
       Handler: handler.handler
       MemorySize: 1024
       Timeout: 120
+      Tracing: Active
+      Layers:
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:16
       Environment:
         Variables:
           SPECIALIST_MODEL_ID: global.anthropic.claude-haiku-5-5
+          OTEL_PLUGIN: execution
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_AWS_APPLICATION_SIGNALS_ENABLED: false
+          OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: 2048
       Policies:
         - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicDurableExecutionRolePolicy
+        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
         - Statement:
             # InvokeModelWithResponseStream is included because the Strands SDK uses streaming
             # for token generation. The foundation-model ARN has a region wildcard because a

@@ -15,9 +15,9 @@ Every step has its own folder under `src/steps/`, so `diff -ru src/steps/06-agen
 | 01 | `01-retry` | Two durable steps. The second fails once and is retried. Replay runs the handler again but not the finished step |
 | 02 | `02-callback` | Step 01 plus `waitForCallback`. The function suspends until `scripts/approve.sh` completes the callback, the way a person approving a purchase would. Compare the wall clock with the billed durations |
 | 03 | `03-replay-safe-logging` | The step 02 handler with the OpenTelemetry plugin on. `console.log` against `context.logger` across replays, one trace across the invocations, trace IDs in the logs |
-| 04 | `04-model-replay` | Two Bedrock calls. After the retry, the first call is replayed from its checkpoint, not made again |
+| 04 | `04-model-replay` | Two Bedrock calls. After the retry, the first call is replayed from its checkpoint, not made again. Traced, and logged with `context.logger` |
 | 05 | `05-agent` | A Strands agent with one tool inside a single durable step. Traced: the agent's model calls with their token counts, and its tool calls |
-| 06 | `06-agent-approval` | Step 05 plus the approval callback from step 02. An agent, a human decision, a result |
+| 06 | `06-agent-approval` | Step 05 plus the approval callback from step 02. An agent, a human decision, a result. Traced |
 | 07 | `07-split` | Planner, five specialists each in its own Lambda function with its own IAM role, parallel invokes, synthesize, approval. Every function traced: the coordinator with the OpenTelemetry plugin, the specialists with the layer. The full run is a used 2020 Honda Civic with all five specialists (`request-laptop.json` is a shorter run) |
 | 08 | `08-long-running-job` | A job the coordinator waits for. Heartbeats, callback success and failure, a heartbeat timeout, and the job's span inside the execution's trace |
 | 11 | `07-split` | The full picture in the step 08 trace, then the step 07 setup in invocation mode, calling the step 07 specialists |
@@ -63,7 +63,7 @@ The traced steps use the AWS Lambda Layer for OpenTelemetry (`AWSOpenTelemetryDi
 
 Steps 02, 03 and 06 always suspend at the approval. Steps 07, 08, 11 and 14 do it when the request sets `requireApproval: true`. Use `request-approval.json` in `07-split`, `08-long-running-job` or `14-business-context`. `approve.sh` takes the same step number as `run-step.sh`. A rejection ends the execution with `status: rejected` (step 02: `finished: rejected`) and keeps the recommendation or agent answer.
 
-`run-step.sh` prints a console link to the function's durable executions tab, a link to its CloudWatch log group and, for the steps with tracing on (03, 05, 07, 08, 11 and 14), a link to the trace. Steps 01, 02, 04 and 06 are not traced, so they have none.
+`run-step.sh` prints a console link to the function's durable executions tab, a link to its CloudWatch log group and, for the steps with tracing on (every step from 03), a link to the trace. Steps 01 and 02 are not traced, so they have none.
 
 The scripts use your default AWS CLI credentials, the region of your AWS CLI profile and stack `observable-agents`. To use a named profile, another region or another stack, set the variables for the run or export them once:
 

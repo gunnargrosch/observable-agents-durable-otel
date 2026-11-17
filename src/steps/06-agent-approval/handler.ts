@@ -18,6 +18,7 @@ import {
 } from '@aws/durable-execution-sdk-js'
 import { Agent, tool } from '@strands-agents/sdk'
 import { z } from 'zod'
+import { loadOtelPlugins } from '../../lib/otel.js'
 import { createModel, SPECIALIST_MODEL } from '../../lib/models.js'
 
 const agentEventSchema = z.object({
@@ -73,13 +74,13 @@ export const handler = withDurableExecution(async (
     return result.toString()
   }, { retryStrategy: bedrockRetry })
 
-  console.log(JSON.stringify({ event: 'awaiting_approval' }))
+  context.logger.info('awaiting_approval')
 
   // Nothing runs and nothing is billed while the function waits for the person.
   const approval = approvalPayloadSchema.parse(await context.waitForCallback<unknown>(
     'approval',
     async (callbackId) => {
-      console.log(JSON.stringify({ event: 'approval_callback_created', callbackId }))
+      context.logger.info('approval_callback_created', { callbackId })
     },
     { timeout: { minutes: 30 }, serdes: defaultSerdes }
   ))
@@ -89,4 +90,4 @@ export const handler = withDurableExecution(async (
   }
 
   return { status: 'approved', answer, approverNotes: approval.notes }
-})
+}, { plugins: loadOtelPlugins() })
